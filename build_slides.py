@@ -1,13 +1,13 @@
 """
-build_slides_v4.py  (画像差し込み版)
+build_slides.py
 
-画像パスは IMG_DIR で一括管理。
-Macでローカル実行する場合は IMG_DIR を実際のフォルダパスに変更してください。
+初版デモ版のスライド生成スクリプト。
+画像は images/ を参照し、生成物は output/ に保存する。
 """
 
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from slide_framework_v4 import SlideFramework
+from slide_framework import SlideFramework
 
 # -------------------------------------------------------
 # 画像フォルダ設定
@@ -15,6 +15,8 @@ from slide_framework_v4 import SlideFramework
 #   IMG_DIR = "/Users/yourname/slides/images"
 # -------------------------------------------------------
 IMG_DIR = os.path.join(os.path.dirname(__file__), "images")
+OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "output")
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 def img(filename):
     """画像パスを返す。ファイルが存在しない場合は None を返す（スキップ）"""
@@ -321,7 +323,7 @@ def build_deck():
         ),
     )
 
-    out = "20260318_領域会議_エネ環境_v4.pptx"
+    out = os.path.join(OUTPUT_DIR, "demo_deck.pptx")
     fw.save(out)
     print(f"Saved: {out}")
 

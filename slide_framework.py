@@ -1,19 +1,8 @@
 """
-slide_framework_v4.py
+slide_framework.py
 
-v3からの主な追加・変更点:
-- title_slide: group_label 引数を追加（例：「環境エネルギーグループ」）
-- comparison_slide: 従来手法 vs 本手法の複合比較レイアウト（新規）
-- overview_image_slide: 番号付き項目＋右側3画像パネル（新規）
-- detail_comparison_slide: 詳細な2列テキスト比較＋上段IO（新規）
-- three_column_vertical_slide: 縦型3カードレイアウト（新規）
-- workflow_slide: left_top_body / right_top_body を複数行対応
-- _multiline: word_wrap=True をデフォルトに変更可能
-- スライド番号の自動採番（page_no 引数不要）
-  - title_slide は番号なし（表紙扱い）
-  - それ以外のスライドは追加順に 2, 3, 4 … と自動付与
-  - page_no を明示渡しした場合はその値を優先（カウンターは進む）
-  - skip_page_number=True を渡すと番号を非表示にできる
+スライド生成用の共通フレームワーク。
+タイトル、カード、ワークフロー図などのレイアウト部品をまとめる。
 """
 
 from pptx import Presentation
