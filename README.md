@@ -2,49 +2,12 @@
 
 このツールは、Pythonを使ってPowerPointスライドを自動生成するためのテンプレートです。
 
-## Features
-=======
----
-
 # 🔰 まずこれだけやればOK（3ステップ）
->>>>>>> 851094a (README編集)
 
 ## ① このリポジトリをコピー（Fork）
 
 GitHub画面右上の「Fork」ボタンを押す
 
-<<<<<<< HEAD
-## Project Structure
-
-```text
-.
-├── build_slides.py        # スライド生成スクリプト（エントリーポイント）
-├── slide_framework.py     # スライド生成ロジック
-├── images/                # 使用画像
-├── output/                # 生成ファイル（git管理外）
-├── docs/                  # 詳細ドキュメント
-│   └── slide_framework_reference.md
-└── README.md
-```
-
-## Usage
-
-```bash
-python build_slides.py
-```
-
-## Output
-
-- 生成されたスライドは以下に保存されます：
-```
-output/demo_deck.pptx
-```
-
-## Customization
-
-スライド内容は build_slides.py を編集することで変更できます。
-=======
----
 
 ## ② 自分のPCにダウンロード
 
@@ -59,33 +22,14 @@ cd slide-generator
 ```output/demo_deck.pptx```
 
 ## ✏️ スライド内容の変更方法
->>>>>>> 851094a (README編集)
-
 編集するファイル：
 ```build_slides.py```
 例：
 ```
-<<<<<<< HEAD
 title = "Complex Systems Design"
 subtitle = "Demo Presentation"
 ```
 
-## Notes
-- output/ 配下のファイルは .gitignore により管理対象外です
-- キャッシュファイル（__pycache__ など）も除外されています
-
-## Documentation
-- スライド生成メソッドの詳細は以下を参照：
-```
-docs/slide_framework_reference.md
-```
-
-## Version
-•v0.1.0 — 初期デモ版
-=======
-title = "自分の発表タイトル"
-subtitle = "サブタイトル"
-```
 ## 💾 保存（Git）
 
 変更したら必ず保存する
@@ -130,4 +74,47 @@ git add .
 git commit -m "更新"
 git push
 ```
+
+## Project Structure
+
+```text
+.
+├── build_slides.py        # スライド生成スクリプト（エントリーポイント）
+├── slide_framework.py     # スライド生成ロジック
+├── images/                # 使用画像
+├── output/                # 生成ファイル（git管理外）
+├── docs/                  # 詳細ドキュメント
+│   └── slide_framework_reference.md
+└── README.md
+```
+
+## Usage
+
+```bash
+python build_slides.py
+```
+
+## Output
+
+- 生成されたスライドは以下に保存されます：
+```
+output/demo_deck.pptx
+```
+
+## Customization
+
+スライド内容は build_slides.py を編集することで変更できます。
+
+## Notes
+- output/ 配下のファイルは .gitignore により管理対象外です
+- キャッシュファイル（__pycache__ など）も除外されています
+
+## Documentation
+- スライド生成メソッドの詳細は以下を参照：
+```
+docs/slide_framework_reference.md
+```
+
+## Version
+•v0.1.0 — 初期デモ版
 
