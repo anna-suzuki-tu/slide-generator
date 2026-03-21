@@ -48,13 +48,14 @@ subtitle = "Demo Presentation"
 ```
 
 ## Notes
-	•	output/ 配下のファイルは .gitignore により管理対象外です
-	•	キャッシュファイル（__pycache__ など）も除外されています
+- output/ 配下のファイルは .gitignore により管理対象外です
+- キャッシュファイル（__pycache__ など）も除外されています
 
 ## Documentation
-
-スライド生成メソッドの詳細は以下を参照：
+- スライド生成メソッドの詳細は以下を参照：
+```
 docs/slide_framework_reference.md
+```
 
 ## Version
 •v0.1.0 — 初期デモ版
