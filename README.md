@@ -16,6 +16,7 @@ Pythonでスライド（PowerPoint）を自動生成するシンプルなフレ�
 ---
 
 ## Project Structure
+
 ├── build_slides.py        # スライド生成スクリプト（エントリーポイント）
 ├── slide_framework.py     # スライド生成ロジック
 ├── images/                # 使用画像
@@ -30,7 +31,7 @@ Pythonでスライド（PowerPoint）を自動生成するシンプルなフレ�
 
 ```bash
 python build_slides.py
-
+```
 
 ---
 
