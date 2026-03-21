@@ -32,16 +32,16 @@ Pythonでスライド（PowerPoint）を自動生成するシンプルなフレ�
 python build_slides.py
 
 
-⸻
+---
 
-##Output
+## Output
 
 生成されたスライドは以下に保存されます：
 output/demo_deck.pptx
 
-⸻
+---
 
-##Customization
+## Customization
 
 スライド内容は build_slides.py を編集することで変更できます。
 
@@ -50,20 +50,20 @@ output/demo_deck.pptx
 title = "Complex Systems Design"
 subtitle = "Demo Presentation"
 
-⸻
+---
 
-##Notes
+## Notes
 	•	output/ 配下のファイルは .gitignore により管理対象外です
 	•	キャッシュファイル（__pycache__ など）も除外されています
 
-⸻
+---
 
-##Documentation
+## Documentation
 
 スライド生成メソッドの詳細は以下を参照：
 docs/slide_framework_reference.md
 
-⸻
+---
 
-##Version
+## Version
 	•	v0.1.0 — 初期デモ版
