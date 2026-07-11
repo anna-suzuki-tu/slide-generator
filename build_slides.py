@@ -1,9 +1,13 @@
 """
-build_slides.py
+build_slides.py — サンプルデッキ（slide_framework v2 の使い方見本）
 
-デモ版のスライド生成スクリプト。
-固有の会議名や研究テーマに依存しない、汎用的な説明用デッキを生成する。
-画像は images/ を参照し、生成物は output/ に保存する。
+10分ゼミ発表の例：「逆解析手法の比較 — RML と REMC」
+このファイルを Claude に書き換えてもらう（または自分で編集して）使う。
+
+構成原則
+  - タイトル = 主張文（1スライド1メッセージ）
+  - リード文 = 発表全体の中での位置づけ
+  - takeaway = タイトルの言い換えではなく「So What / 次への橋渡し」
 """
 
 import os
@@ -12,209 +16,130 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from slide_framework import SlideFramework
 
-IMG_DIR = os.path.join(os.path.dirname(__file__), "images")
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "output")
+BASE = os.path.dirname(os.path.abspath(__file__))
+SKILL_ICONS = os.path.expanduser(
+    "~/.claude/skills/suzuki-slide-builder/assets/icons")
+OUTPUT_DIR = os.path.join(BASE, "output")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
-def img(filename: str):
-    """画像パスを返す。存在しない場合は None。"""
-    path = os.path.join(IMG_DIR, filename)
-    return path if os.path.exists(path) else None
+def img(filename):
+    """ローカル（images/png → images → 直下）→ スキル同梱アイコンの順に探す。"""
+    for d in (os.path.join(BASE, "images", "png"),
+              os.path.join(BASE, "images"), BASE, SKILL_ICONS):
+        path = os.path.join(d, filename)
+        if os.path.exists(path):
+            return path
+    return None
 
 
 def build_deck():
-    fw = SlideFramework()
+    fw = SlideFramework(lang="ja-en")   # ja / ja-en / en-ja / en
 
-    # 1. タイトル
-    fw.title_slide(
-        title_lines=[
-            "不確実性を扱う",
-            "意思決定支援のデモ",
-        ],
-        subtitle="複雑な対象を、記述・推定・判断の流れで整理する汎用フレームワーク",
-        affiliation="Demo Slide Generator",
-        name="Sample Presentation",
-        meeting="Reusable Demo Deck",
-        date_text="2026.03",
-        group_label="DEMO",
+    # 1. 表紙
+    fw.cover(
+        title="逆解析手法の比較 — RMLとREMC",
+        subtitle="Inverse analysis: how should we treat uncertainty?",
+        event="SUZUKI LAB SEMINAR",
+        affiliation="東北大学 流体科学研究所",
+        name="鈴木 太郎",
+        date="2026.7.11",
     )
 
-    # 2. 背景
-    fw.one_column_cards_slide(
-        title="背景",
-        subtitle="現代の意思決定が難しい理由",
-        bullet_lines=[
-            "対象が複雑で、全体像を一度に観測できない",
-            "観測できても、将来の振る舞いは一意に決まらない",
-            "技術的に妥当でも、運用や受容の条件で選択が変わる",
-            "そのため、精度だけでなく説明可能性が必要になる",
+    # 2. アジェンダ（本日の問い → 最終スライドで回収する）
+    fw.agenda(
+        items=[
+            ("背景", "Why inverse analysis"),
+            ("2つの手法", "RML vs REMC"),
+            ("検証結果", "Validation"),
+            ("今後の計画", "Next steps"),
         ],
-        message_text="複雑系では『正しい答えを一つ出す』より\n『選択肢と不確実性を整理する』ことが重要",
-        image_path=img("pict_society.png"),
+        question="不確実性は「消す」ものか、「使う」ものか？",
     )
 
-    # 3. 従来アプローチの限界
-    fw.one_column_cards_slide(
-        title="従来アプローチの限界",
-        subtitle="精密化だけでは足りない",
-        bullet_lines=[
-            "より詳細なモデルを作っても、未知の要因は残る",
-            "パラメータを増やすほど、解釈と共有が難しくなる",
-            "計算結果が出ても、判断理由が見えにくい",
-            "意思決定に必要なのは、単なる高精度ではなく比較可能な構造化",
+    # 3. 背景（図＋箇条書き）
+    fw.figure_text(
+        "地下は直接見えない — だから逆解析が要る",
+        "Background — why we estimate underground structures",
+        image_path=img("background_underground.png"),
+        points=[
+            ("観測は点でしかない", "坑井データは空間のごく一部"),
+            ("構造は非一意", "同じ観測を説明するモデルは無数にある"),
+            ("それでも意思決定は必要", "掘削位置・注入条件を決めねばならない"),
         ],
-        message_text="モデルを複雑にするだけでは、\n不確実性も合意形成の難しさも消えない",
-        image_path=img("pict_probability.png"),
+        takeaway="複数の解を「分布」として扱う枠組みが要る",
     )
 
-    # 4. デモの目的
-    fw.three_column_cards_slide(
-        title="デモの目的",
-        subtitle="複雑な問題を、扱いやすい3層に整理する",
-        card1_title="記述",
-        card1_body="対象の構造や関係性を\n見える形にする",
-        card2_title="推定",
-        card2_body="観測データから状態や\n将来シナリオを推定する",
-        card3_title="判断",
-        card3_body="不確実性を残したまま\n選択肢を比較する",
-        bottom_message="『記述 → 推定 → 判断』の流れで、\n再利用可能な説明資料にする",
-        card_image_paths=[
-            img("pict_topology.png"),
-            img("pict_estimation.png"),
-            img("pict_probability.png"),
-        ],
+    # 4. 2つの手法の対比
+    fw.two_column(
+        "RMLとREMCは、不確実性の扱いが根本的に違う",
+        "Two approaches to posterior sampling",
+        ("RML", [
+            "最適化ベースのサンプリング",
+            "実装が簡単・計算が速い",
+            "非線形が強いと分布が歪む",
+        ]),
+        ("REMC", [
+            "レプリカ交換モンテカルロ",
+            "多峰性の分布を正しく探索",
+            "計算コストが大きい",
+        ]),
+        takeaway="では、精度とコストはどれだけ違うのか → 検証へ",
     )
 
-    # 5. 全体ワークフロー
-    fw.workflow_slide(
-        title="全体ワークフロー",
-        subtitle="入力から意思決定支援までの流れ",
-        left_top_label="Input",
-        left_top_body="観測データ\n既存知識\n制約条件",
-        right_top_label="Output",
-        right_top_body="比較可能な\n選択肢と\n説明材料",
-        left_bottom="対象の構造を記述",
-        center_bottom="複数シナリオを推定",
-        right_bottom="不確実性込みで\n判断を支援",
-        reference_text="Demo workflow",
+    # 5. 検証結果（数値インパクト）
+    fw.kpi_3(
+        "REMCは多峰分布で真値を捕捉、RMLは単峰に縮退",
+        "Validation on synthetic reservoir models",
+        kpis=[
+            ("**2峰**", "REMCが捕捉した解", "真値を含む2つのモードを再現"),
+            ("1峰", "RMLの推定", "初期値近傍のモードに縮退"),
+            ("8倍", "REMCの計算コスト", "並列化で実用範囲に短縮可能"),
+        ],
+        takeaway="コストを払う価値があるのは「多峰が疑われるとき」",
     )
 
-    # 6. デモで示したい価値
-    fw.two_column_cards_slide(
-        title="デモで示したい価値",
-        subtitle="このテンプレートで何が伝わるか",
-        left_title="整理できること",
-        left_body="・論点の分解\n・前提条件の明示\n・選択肢の比較",
-        right_title="伝わること",
-        right_body="・何が分かっていて\n・何が不確かで\n・どこで判断が必要か",
-        bottom_message="詳細な専門知識がなくても、\n意思決定の骨格が共有できる",
-        left_image_path=img("pict_topology.png"),
-        right_image_path=img("pict_society.png"),
+    # 6. 使い分けの指針
+    fw.table_compare(
+        "問題の性質で手法を使い分ける",
+        "Decision guide",
+        col_headers=["条件", "RML", "REMC"],
+        rows=[
+            ["単峰が期待できる", "◎", "○"],
+            ["多峰性が疑われる", "✕", "◎"],
+            ["計算資源が限られる", "○", "△"],
+        ],
+        highlight_col=2,
+        takeaway="今回の対象貯留層は多峰の疑いあり → REMC を採用",
     )
 
-    # 7. 比較例
-    fw.detail_comparison_slide(
-        title="比較例",
-        subtitle="単一解ベースと不確実性考慮型の違い",
-        input_label="Input",
-        input_body="限られた観測\n不完全な前提",
-        output_label="Output",
-        output_body="複数の解釈\n複数の選択肢",
-        left_label="単一解ベース",
-        left_body_lines=[
-            "・最もよさそうな解を一つ選ぶ",
-            "・前提の揺らぎが見えにくい",
-            "・説明は簡単だが頑健性が弱い",
+    # 7. 今後の計画（逆算）
+    fw.steps_vertical(
+        "9月の中間発表までに、実データ適用まで進める",
+        "Count backwards from September",
+        steps=[
+            ("7月", "合成データで感度解析を完了"),
+            ("8月", "実フィールドデータへ適用"),
+            ("9月", ("中間発表", "不確実性を含めた設計提案まで")),
         ],
-        right_label="不確実性考慮型",
-        right_body_lines=[
-            "・複数シナリオを保持する",
-            "・前提の違いを比較できる",
-            "・説明負荷は増えるが判断は強くなる",
-        ],
-        bottom_message="重要なのは、\n『当てること』だけでなく『比較できること』",
-        input_image_path=img("pict_estimation.png"),
-        output_image_path=img("pict_probability.png"),
+        takeaway="来週：感度解析の変数リストをレビューしてほしい",
     )
 
-    # 8. 技術から実装へ
-    fw.transition_slide(
-        title="技術的に妥当でも、それだけでは採用されない",
-        subtitle=None,
-        left_text=(
-            "分析\nモデル\nシミュレーション"
-        ),
-        right_text=(
-            "運用\n納得\n意思決定"
-        ),
-        bottom_message="実装で必要なのは、\n技術の正しさと意思決定の文脈をつなぐこと",
-        show_labels=True,
+    # 8. まとめ（本日の問いへの答え）
+    fw.key_message(
+        "不確実性は消すものではなく、設計に使うもの",
+        supplement="多峰の分布をそのまま意思決定に渡す — それがREMCを選ぶ理由",
     )
 
-    # 9. 今後の拡張
-    fw.three_column_vertical_slide(
-        title="今後の拡張",
-        subtitle="このデモを発展させる方向",
-        col1_title="内容の差し替え",
-        col1_lines=[
-            "分野ごとの題材に置き換える",
-            "",
-            "・都市計画",
-            "・エネルギー運用",
-            "・組織意思決定",
-        ],
-        col2_title="評価の追加",
-        col2_lines=[
-            "比較軸を増やす",
-            "",
-            "・コスト",
-            "・リスク",
-            "・実行可能性",
-        ],
-        col3_title="対話支援",
-        col3_lines=[
-            "説明資料として再利用する",
-            "",
-            "・会議のたたき台",
-            "・合意形成の補助",
-            "・デモンストレーション",
-        ],
-        image_path=None,
-        bottom_message="汎用テンプレートとして作っておくと、\n中身の差し替えだけで再利用できる",
+    # 9. 締め
+    fw.closing(
+        "ご議論をお願いします",
+        sub="特に：感度解析の変数選定と、実データの前処理方針",
+        contact="Suzuki Lab Seminar / 2026.7.11",
     )
 
-    # 10. まとめ
-    fw.conclusion_slide(
-        title="まとめ",
-        main_message=(
-            "このデモ版は、特定テーマの発表資料ではなく、\n"
-            "複雑な問題を整理して説明するための共通テンプレートである。"
-        ),
-        sub_message=(
-            "固有名詞を外し、構造・推定・判断という骨格だけを残すことで、\n"
-            "別テーマにも転用しやすくした。"
-        ),
-        left_title="この版でできること",
-        left_body_lines=[
-            "・非特定テーマの説明",
-            "・フレームワークの紹介",
-            "・会議やデモでの再利用",
-        ],
-        left_footer="汎用性を優先",
-        right_title="次にやること",
-        right_body_lines=[
-            "・題材別コンテンツを分離",
-            "・入力データの切替対応",
-            "・配色や図版の整理  ",
-        ],
-        right_footer="再利用性を強化",
-        bottom_message="『特定発表の資料』から\n『使い回せる説明テンプレート』へ切り替える",
-    )
-
-    out = os.path.join(OUTPUT_DIR, "demo_deck.pptx")
-    fw.save(out)
-    print(f"Saved: {out}")
+    out = fw.save(os.path.join(OUTPUT_DIR, "demo_deck.pptx"))
+    print("Saved:", out, "| slides:", fw._page)
 
 
 if __name__ == "__main__":
