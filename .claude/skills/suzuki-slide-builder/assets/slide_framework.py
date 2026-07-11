@@ -747,16 +747,20 @@ class SlideFramework:
         n = len(steps)
         aw = 0.60                       # 矢印ゾーン幅
         w = (CW - (n - 1) * aw) / n
-        h = min(cb - ct, 3.45)          # 縦長になりすぎないよう上限
+        label_only = all(not b for _, b in steps)
+        h = min(cb - ct, 2.05 if label_only else 3.45)   # 縦長防止
         cy0 = ct + (cb - ct - h) / 2
         for i, (label, body) in enumerate(steps):
             x = MX + i * (w + aw)
             self._card(slide, x, cy0, w, h)
             self._circle(slide, x + w / 2 - 0.24, cy0 + 0.30, 0.48, PRIMARY,
                          glyph=str(i + 1), glyph_pt=17)
+            # ラベルは1行優先で縮小（単語の途中改行を防ぐ）
+            lpt = 15
+            while lpt > 11 and _est_w_in(label, lpt) > w - 0.30:
+                lpt -= 0.5
             self._text(slide, x + 0.15, cy0 + 0.95, w - 0.30, 0.62, label,
-                       font=FONT_BOLD,
-                       pt=_fit_pt(label, w - 0.30, 0.62, 15, 12, 1.15),
+                       font=FONT_BOLD, pt=lpt,
                        color=TEXT, align=PP_ALIGN.CENTER, ls=1.15)
             if body:
                 bpt = _fit_pt(body, w - 0.36, h - 1.85, 12, 10, 1.35)
@@ -774,14 +778,14 @@ class SlideFramework:
     def steps_vertical(self, title, lead, steps, takeaway=None,
                        accent_last=True):
         """
-        steps : list[(ラベル, 本文)]（3〜5件）。ラベル例 "STEP 1"・"10月"
+        steps : list[(ラベル, 本文)]（3〜6件）。ラベル例 "STEP 1"・"10月"
         本文は str または (見出し, 補足) のタプル
         accent_last : 最終ステップ（到達点）をゴールドで強調
         """
         slide = self._slide()
         ct = self._frame(slide, title, lead)
         cb = self._cb(takeaway)
-        steps = steps[:5]
+        steps = steps[:6]
         n = len(steps)
         gap = 0.26
         h = (cb - ct - gap * (n - 1)) / n
