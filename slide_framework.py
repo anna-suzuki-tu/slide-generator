@@ -116,7 +116,8 @@ _ACCENT_RE = re.compile(r"\*\*(.+?)\*\*")
 # Text metrics（日本語向け近似計測）
 # =========================================================
 def _char_w(ch):
-    return 1.0 if unicodedata.east_asian_width(ch) in ("F", "W", "A") else 0.52
+    # 欧文は 0.55（Avenir Next 等のやや広い書体でも収まる安全側の係数）
+    return 1.0 if unicodedata.east_asian_width(ch) in ("F", "W", "A") else 0.55
 
 
 def _plain(text):
@@ -447,7 +448,10 @@ class SlideFramework:
                        align=PP_ALIGN.CENTER, spc=3.0, wrap=False)
 
         # タイトルブロック（縦バー + 左揃えテキスト）を水平センタリング
-        t_pt = _fit_pt(max(lines, key=len), 11.0, 1.0, 38, 28, 1.0)
+        # wrap=False で描画するため、必ず1行で収まるサイズまで縮小する
+        t_pt = 38
+        while t_pt > 22 and max(_est_w_in(l, t_pt) for l in lines) > 11.3:
+            t_pt -= 1
         s_pt = t_pt * 0.62
         block_h = len(lines) * t_pt * 1.25 / 72 + \
             (s_pt * 1.35 / 72 if subtitle else 0)
