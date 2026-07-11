@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 1: What is research?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1f2937;
+            --primary-color: #356f8c; /* くすみブルー */
+            --accent-color: #c6a54a;  /* 落ち着いたマスタード */
+            --gray-light: #f3f4f6;
+            --font-main: 'Roboto', 'Noto Sans JP', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            font-family: var(--font-main);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow: hidden; /* スライド表示用にスクロールを抑制 */
+        }
+
+        .slide {
+            width: 1280px;
+            height: 720px;
+            background-color: var(--bg-color);
+            margin: 40px auto;
+            padding: 60px 80px;
+            box-sizing: border-box;
+            display: none; /* デフォルトは非表示 */
+            flex-direction: column;
+            position: absolute; /* 重ねて配置 */
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* .activeクラスがある時だけ表示 */
+        .slide.active {
+            display: flex;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin: 0 0 20px 0;
+            font-weight: 700;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 36px;
+            color: var(--text-color);
+            margin: 0 0 30px 0;
+            font-weight: 700;
+        }
+
+        p, li, div {
+            font-size: 26.6px; /* 20pt equivalent */
+        }
+
+        .bilingual {
+            display: block;
+            font-size: 0.8em;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .highlight {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        /* Layout Helpers */
+        .flex-container {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .content-left { flex: 1; }
+        .visual-right { flex: 1; display: flex; justify-content: center; align-items: center; }
+
+        .center-all {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+        }
+
+        /* Visual Elements */
+        .circle-loop {
+            width: 200px;
+            height: 200px;
+            border: 6px solid var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .circle-loop::after {
+            content: "↻";
+            position: absolute;
+            font-size: 60px;
+            color: var(--primary-color);
+            top: -30px;
+        }
+
+        .cross-line {
+            width: 200px;
+            height: 2px;
+            background-color: #ccc;
+            position: relative;
+        }
+        .cross-line::before, .cross-line::after {
+            content: "";
+            position: absolute;
+            width: 40px; height: 4px;
+            background-color: #ef4444;
+            top: -1px; left: 50%;
+            transform: translateX(-50) rotate(45deg);
+        }
+        .cross-line::before { transform: translateX(-50%) rotate(45deg); }
+        .cross-line::after { transform: translateX(-50%) rotate(-45deg); }
+
+        .belief-block {
+            width: 120px;
+            height: 120px;
+            background-color: var(--gray-light);
+            border: 3px solid var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            box-shadow: 4px 4px 0 var(--primary-color);
+        }
+
+        .vague-cloud {
+            width: 150px;
+            height: 100px;
+            background: radial-gradient(circle, #d1d5db 20%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(10px);
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .label-box {
+            font-size: 18px;
+            padding: 5px 15px;
+            background: var(--gray-light);
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        /* Grid specific to Slide 5/11 */
+        .three-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            align-items: center;
+        }
+
+        /* Navigation Controls */
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: var(--text-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-weight: bold;
+        }
+        .btn:hover { background: var(--primary-color); }
+        #slide-indicator {
+            padding: 10px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Slide 1 -->
+<div class="slide active">
+    <div class="center-all">
+        <h1 style="font-size: 64px; border: none;">Part 1: What is research?</h1>
+        <p style="font-size: 40px; color: var(--accent-color);">研究とは何か</p>
+    </div>
+</div>
+
+<!-- Slide 2 -->
+<div class="slide">
+    <h1>Research is Inquiry</h1>
+    <h2>研究とは「探究」だ</h2>
+    <div class="flex-container">
+        <div class="content-left">
+            <p>Inquiry is <span class="highlight">continuous updating</span>.</p>
+            <p>探究は「完了」しない。<br>探究は「更新」され続ける。</p>
+        </div>
+        <div class="visual-right">
+            <div style="display: flex; flex-direction: column; gap: 80px; align-items: center;">
+                <div>
+                    <div class="cross-line"></div>
+                    <div class="label-box">Start → Goal</div>
+                </div>
+                <div>
+                    <div class="circle-loop"><span style="font-size: 40px; font-weight: bold; color: var(--primary-color);">Update</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 3 -->
+<div class="slide">
+    <h1>The Essence of Research</h1>
+    <h2>研究の本質</h2>
+    <div class="flex-container">
+        <div class="content-left">
+            <p>Research is not about collecting answers.</p>
+            <p>研究は答え集めではない。</p>
+            <p class="highlight">Research refines questions.</p>
+            <p>問いの精緻化である。</p>
+        </div>
+        <div class="visual-right">
+            <svg width="400" height="300" viewBox="0 0 400 300">
+                <path d="M50,250 L100,150 L150,250 Z" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+                <line x1="40" y1="160" x2="160" y2="240" stroke="#ef4444" stroke-width="4"/>
+                <text x="50" y="280" font-size="20">Answer Pile</text>
+                <text x="250" y="180" font-size="120" font-weight="bold" fill="var(--primary-color)">?</text>
+                <circle cx="285" cy="140" r="60" fill="none" stroke="var(--accent-color)" stroke-width="8" opacity="0.6"/>
+                <line x1="330" y1="180" x2="370" y2="220" stroke="var(--accent-color)" stroke-width="12" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 4 -->
+<div class="slide">
+    <h1>Inquiry: From Doubt to Belief</h1>
+    <h2>「疑念」を「信念」に変えるプロセス</h2>
+    <div class="flex-container">
+        <div class="three-cols">
+            <div>
+                <div class="vague-cloud" style="margin: 0 auto;"></div>
+                <p>Doubt<br><span class="bilingual">疑念（違和感）</span></p>
+            </div>
+            <div>
+                <div style="font-size: 100px; color: var(--primary-color);">↺</div>
+                <p class="highlight">Inquiry Cycle</p>
+            </div>
+            <div>
+                <div class="belief-block" style="margin: 0 auto;">Belief</div>
+                <div style="font-size: 18px; text-align: left; margin-top: 15px; display: inline-block;">
+                    • Probabilistic (確率的)<br>
+                    • Provisional (暫定的)<br>
+                    • Updatable (更新可能)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 5 -->
+<div class="slide">
+    <h1>Inquiry Cycle</h1>
+    <h2>更新こそ本質</h2>
+    <div class="flex-container">
+        <div class="three-cols">
+            <div>
+                <div class="vague-cloud" style="margin: 0 auto;"></div>
+                <p>misalignment<br><span class="bilingual">ズレ / 違和感</span></p>
+            </div>
+            <div style="position: relative; height: 300px;">
+                <svg width="300" height="300" viewBox="0 0 300 300">
+                    <circle cx="150" cy="150" r="100" fill="none" stroke="#ddd" stroke-width="2" stroke-dasharray="5,5"/>
+                    <text x="150" y="260" text-anchor="middle" font-weight="bold" fill="var(--primary-color)">Question</text>
+                    <text x="240" y="120" text-anchor="middle" font-weight="bold">Hypothesis</text>
+                    <text x="60" y="120" text-anchor="middle" font-weight="bold">Test ⚗️</text>
+                    <path d="M150,230 A80,80 0 0,0 220,130" fill="none" stroke="var(--primary-color)" stroke-width="3" />
+                    <path d="M210,100 A80,80 0 0,0 90,100" fill="none" stroke="var(--primary-color)" stroke-width="3" />
+                    <path d="M80,130 A80,80 0 0,0 140,230" fill="none" stroke="var(--primary-color)" stroke-width="3" />
+                </svg>
+                <div style="position: absolute; top: 50%; left: -40px; font-size: 40px;">→</div>
+                <div style="position: absolute; top: 50%; right: -40px; font-size: 40px;">→</div>
+            </div>
+            <div>
+                <div class="belief-block" style="margin: 0 auto;">Belief</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 6 -->
+<div class="slide">
+    <h1>Mismatch as a Beginning</h1>
+    <h2>ズレが始まり</h2>
+    <div class="flex-container">
+        <div class="content-left">
+            <p>A <span class="highlight">misalignment</span> generates inquiry.</p>
+            <p>観測と理解のズレが問いを生む。<br>理想と現実のズレが問いを生む。</p>
+        </div>
+        <div class="visual-right">
+            <svg width="400" height="300" viewBox="0 0 400 300">
+                <line x1="50" y1="250" x2="350" y2="250" stroke="black" stroke-width="2"/>
+                <line x1="50" y1="250" x2="50" y2="50" stroke="black" stroke-width="2"/>
+                <line x1="50" y1="200" x2="350" y2="80" stroke="var(--primary-color)" stroke-width="3" stroke-dasharray="8,4"/>
+                <text x="300" y="70" font-size="18" fill="var(--primary-color)">Theory</text>
+                <circle cx="250" cy="180" r="8" fill="var(--accent-color)"/>
+                <text x="265" y="185" font-size="20">Observation</text>
+                <line x1="250" y1="120" x2="250" y2="170" stroke="#ef4444" stroke-width="3" />
+                <text x="220" y="150" font-size="30" font-weight="bold" fill="#ef4444">?</text>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 7 -->
+<div class="slide">
+    <h1>Cognition and Inquiry</h1>
+    <h2>認知も同じ構造</h2>
+    <div class="flex-container">
+        <div class="content-left">
+            <p>The brain predicts, finds errors, and updates itself.</p>
+            <p>脳も予測し、誤差を元に、自分を更新する。</p>
+            <p class="highlight" style="font-size: 32px; margin-top: 20px;">Prediction → Error → Update</p>
+        </div>
+        <div class="visual-right">
+            <div style="text-align: center;">
+                <div style="font-size: 150px; color: var(--accent-color);">🧠</div>
+                <div style="font-size: 60px; color: var(--primary-color); margin-top: -40px;">↺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 8 -->
+<div class="slide">
+    <h1>Free Energy Principle</h1>
+    <h2>自由エネルギー原理（直感版）</h2>
+    <div class="flex-container">
+        <div class="content-left">
+            <p>The brain strives to <span class="highlight">minimize</span> prediction error (mismatch).</p>
+            <p>脳は予測誤差（ズレ）を最小化しようとする。</p>
+        </div>
+        <div class="visual-right">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
+                <div style="background: var(--gray-light); padding: 20px; border-radius: 10px; border: 2px solid var(--primary-color);">
+                    Prediction vs Observation
+                </div>
+                <div style="color: #ef4444; font-size: 40px; font-weight: bold;">Gap ↓</div>
+                <div style="font-weight: bold; color: var(--primary-color);">Minimize</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 9 -->
+<div class="slide">
+    <h1>What is a Belief?</h1>
+    <h2>Beliefとは何か</h2>
+    <div class="flex-container">
+        <div class="content-left">
+            <p>Belief is not "Truth". It is <span class="highlight">Probability</span>.</p>
+            <p>信念は「正しさ」ではない。確率である。</p>
+            <p>Always provisional, always updatable.</p>
+            <p>常に暫定的で、更新可能。</p>
+        </div>
+        <div class="visual-right">
+            <svg width="400" height="250" viewBox="0 0 400 250">
+                <path d="M50,200 Q200,50 350,200" fill="none" stroke="var(--primary-color)" stroke-width="4"/>
+                <line x1="30" y1="200" x2="370" y2="200" stroke="black" stroke-width="2"/>
+                <text x="160" y="240" font-weight="bold">Probability</text>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 10 -->
+<div class="slide">
+    <h1>What is a Research Paper?</h1>
+    <h2>論文とは何か</h2>
+    <div class="flex-container">
+        <div class="content-left">
+            <p>A paper is a medium that <span class="highlight">fixes</span> questions and beliefs.</p>
+            <p>論文は問いと信念を固定する媒体である。</p>
+        </div>
+        <div class="visual-right">
+            <div style="display: flex; align-items: center; gap: 40px;">
+                <div class="vague-cloud"></div>
+                <div style="font-size: 40px;">→</div>
+                <div class="belief-block">Paper</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 11 -->
+<div class="slide">
+    <h1>Consequences of Fixing</h1>
+    <h2>固定すると何が起こるか</h2>
+    <div class="flex-container">
+        <div class="three-cols">
+            <div>
+                <div class="belief-block" style="margin: 0 auto; width: 100px; height: 130px;">Paper</div>
+                <p style="font-size: 20px;">Fixing Belief</p>
+            </div>
+            <div>
+                <div style="font-size: 60px;">⚡</div>
+                <p>Critique<br><span class="bilingual">批判可能になる</span></p>
+            </div>
+            <div>
+                <div style="font-size: 80px; color: var(--primary-color);">?</div>
+                <p>Next Question<br><span class="bilingual">次の探究へ</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 12 -->
+<div class="slide">
+    <h1>Inquiry as Responsibility</h1>
+    <h2>探究としての責任</h2>
+    <div class="flex-container">
+        <div class="content-left">
+            <p>Inquiry is submitting provisional belief for <span class="highlight">public update</span>.</p>
+            <p>論文とは、確率的信念を公共空間に提出すること。</p>
+            <p>Research never ends. It keeps updating.</p>
+            <p>研究は終わらない。更新し続ける。</p>
+        </div>
+        <div class="visual-right">
+            <svg width="400" height="400" viewBox="0 0 400 400">
+                <circle cx="200" cy="200" r="150" fill="none" stroke="var(--gray-light)" stroke-width="20"/>
+                <text x="200" y="210" text-anchor="middle" font-weight="bold">Human Knowledge</text>
+                <circle cx="200" cy="50" r="30" fill="var(--primary-color)"/>
+                <circle cx="350" cy="200" r="30" fill="var(--accent-color)"/>
+                <circle cx="200" cy="350" r="30" fill="var(--primary-color)"/>
+                <circle cx="50" cy="200" r="30" fill="var(--accent-color)"/>
+                <path d="M200,50 A150,150 0 0,1 350,200" fill="none" stroke="var(--primary-color)" stroke-width="4"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Controls -->
+<div class="controls">
+    <button class="btn" onclick="prev()">BACK</button>
+    <span id="slide-indicator">1 / 12</span>
+    <button class="btn" onclick="next()">NEXT</button>
+</div>
+
+<script>
+    let currentIndex = 0;
+    const slides = document.querySelectorAll('.slide');
+    const indicator = document.getElementById('slide-indicator');
+
+    function showSlide(index) {
+        // 全てのスライドからactiveを削除
+        slides.forEach(s => s.classList.remove('active'));
+        // 対象のスライドにactiveを追加
+        slides[index].classList.add('active');
+        // 番号の書き換え
+        indicator.innerText = `${index + 1} / ${slides.length}`;
+        // インデックスの更新
+        currentIndex = index;
+    }
+
+    function next() {
+        if (currentIndex < slides.length - 1) {
+            showSlide(currentIndex + 1);
+        }
+    }
+
+    function prev() {
+        if (currentIndex > 0) {
+            showSlide(currentIndex - 1);
+        }
+    }
+
+    // キーボード操作対応
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') next();
+        if (e.key === 'ArrowLeft') prev();
+    });
+</script>
+
+</body>
+</html>

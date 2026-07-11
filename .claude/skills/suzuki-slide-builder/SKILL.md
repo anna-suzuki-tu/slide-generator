@@ -114,10 +114,51 @@ fw = SlideFramework(lang="ja-en")   # ja / ja-en / en-ja / en
 ### 同一パターンの連続は2枚まで
 3枚以上同じパターンが続く構成は組み直す（v1 の反省点：33枚中18枚が同一レイアウトだった）。
 
-### アイコン（icon_list / cards_3 / figure_text 用）
-- `images/png/` の iconmonstr PNG を `img("iconmonstr-xxx.png")` で渡す
+### アイコンの自動選択（icon_list / cards_3 用）
+
+ユーザーがアイコンを指定しなくても、**見出しの文脈から Claude が自動で選ぶ**。
+優先順位：
+
+1. **ユーザー指定の画像**（Figure・ロゴ等）
+2. **iconmonstr PNG** — 下の対応表で見出しの概念にマッチさせる。`img("iconmonstr-xxx.png")` で渡す
+3. **絵文字1文字** — 表に合う概念がないときのフォールバック（例 `"🦠"`, `"🌋"`）。
+   チップの中に自動で収まり、多色でもチップがトーンを守る
+4. **文字1〜2字**（例 `"B4"`, `"地"`）— 絵文字も合わないラベル的な概念
+
+**絵文字の制約：**
+- **聴衆ゲート**：学会・審査・formal な場では絵文字を使わない（1〜2に限定）。
+  ゼミ・講義・一般向けでは積極的に使ってよい
+- チップの外で使わない（裸置き・拡大表示・タイトルや本文への混入は禁止）
+- 矢印・記号の代用にしない（矢印は framework の図形が担当）
+
+**iconmonstr 対応表（概念 → ファイル名）：**
+
+| 概念 | ファイル | 概念 | ファイル |
+|---|---|---|---|
+| 目標・ゴール | target-4 | 旗・マイルストーン | flag-18 |
+| アイデア・気づき | idea-11 | ひらめき・電球 | light-bulb-16 |
+| 執筆・書く | pencil-15 | メモ・記録 | note-20 |
+| 完了・承認 | check-mark-circle-filled | チェックリスト | text-check-list-lined |
+| データ・DB | database-thin | グラフ・結果 | bar-chart-thin |
+| 日程・締切 | calendar-5 | 時間・期間 | time-20 |
+| 連携・合意 | handshake-1 | 対話・議論 | speech-bubble-26 |
+| ネットワーク | networking-7 | 構造・体系 | sitemap-22 |
+| 国際・世界 | globe-8 | 場所・現地 | location-20 |
+| 保護・倫理 | shield-28 | 機密・守秘 | lock-13 |
+| 禁止・NG | forbidden-1 | 注意・リスク | warning-7 |
+| メール・連絡 | email-4 | 引用・出典 | quote-15 |
+| 大学・教育 | school-23 | 人・ユーザー | user-21 |
+| 加速・成長 | rocket-20 | 循環・再利用 | recycling-8 |
+| 手法・設定 | gear-11 | 調整・パラメータ | control-panel-3 |
+| 処方箋・対処 | medical-12 | 成果・表彰 | award-11 |
+| 計測・精度 | ruler-6 | 統合・パズル | puzzle-10 |
+| 資金・コスト | banknote-thin | 分岐・比較 | code-fork-1 |
+| 指標・KPI | dashboard-5 | 文書・原稿 | file-thin |
+| レビュー・読む | glasses-3 | 環境・気候 | weather-134 |
+
+（実ファイル名は `iconmonstr-<名前>.png`。例：`img("iconmonstr-target-4.png")`）
+
 - チップ（56px相当）に自動で収まる。**大きく単独掲示しない**
-- PNG がなければ 1〜2文字（例 `"B4"`, `"地"`）を渡すと文字チップになる
 
 ---
 
